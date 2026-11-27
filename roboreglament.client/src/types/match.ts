@@ -81,3 +81,22 @@ export interface DrawMatchesRequest {
 export type MatchDrawMode =
   | 'FixedAppearances'
   | 'AllUnique'
+
+
+export interface DrawPreviewMatch {
+  number: number
+  name: string
+  sides: SaveMatchSideRequest[]
+}
+
+export interface DrawPreviewResponse {
+  snapshot: string
+  protocolTemplateId: number
+  matches: DrawPreviewMatch[]
+}
+
+export interface ConfirmDrawRequest {
+  snapshot: string
+  parameters: DrawMatchesRequest
+  matches: DrawPreviewMatch[]
+}

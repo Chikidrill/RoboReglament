@@ -8,6 +8,8 @@ import type {
   MatchStatus,
   SaveMatchRequest,
   DrawMatchesRequest,
+  DrawPreviewResponse,
+  ConfirmDrawRequest,
 } from '@/types/match'
 
 function baseUrl(
@@ -131,5 +133,27 @@ export function updateMatchStatus(
   return apiRequest<CompetitionMatch>(
     `${baseUrl(tournamentId, disciplineId)}/${matchId}/status`,
     json('PUT', { status }),
+  )
+}
+
+export function previewDraw(
+  tournamentId: number,
+  disciplineId: number,
+  request: DrawMatchesRequest,
+): Promise<DrawPreviewResponse> {
+  return apiRequest<DrawPreviewResponse>(
+    `${baseUrl(tournamentId, disciplineId)}/draw/preview`,
+    json('POST', request),
+  )
+}
+
+export function confirmDraw(
+  tournamentId: number,
+  disciplineId: number,
+  request: ConfirmDrawRequest,
+): Promise<CompetitionMatch[]> {
+  return apiRequest<CompetitionMatch[]>(
+    `${baseUrl(tournamentId, disciplineId)}/draw/confirm`,
+    json('POST', request),
   )
 }

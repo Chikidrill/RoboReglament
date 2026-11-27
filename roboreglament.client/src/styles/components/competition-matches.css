@@ -168,3 +168,14 @@
     max-width: 100%;
   }
 
+.organizer-panel .competition-summary p,
+.organizer-panel .competition-draw > p,
+.organizer-panel .competition-draw .competition-form > p {
+  color: var(--color-text);
+  line-height: 1.6;
+}
+
+.competition-summary strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
