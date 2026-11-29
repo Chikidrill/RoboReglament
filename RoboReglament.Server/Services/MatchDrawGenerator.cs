@@ -72,10 +72,36 @@ public static class MatchDrawGenerator
             frequency[key] = frequency.GetValueOrDefault(key) + 1;
         }
 
+
         if (mode == MatchDrawMode.AllUnique)
         {
-            var candidates = GetAllUnique(
-                format, sidesPerEvent, teamsPerSide, teams);
+            long totalPossible = (
+                format,
+                sidesPerEvent,
+                teamsPerSide
+            ) switch
+            {
+                (CompetitionFormat.Run, 1, 1) =>
+                    teams.Length,
+
+                (CompetitionFormat.Match, 2, 1) =>
+                    (long)teams.Length * (teams.Length - 1) / 2,
+
+                (CompetitionFormat.Match, 2, 2)
+                    when teams.Length == 4 => 3,
+
+                _ => 0
+            };
+
+            if (totalPossible - frequency.Count > MaxNewMatches)
+            {
+                throw new InvalidOperationException(
+                    "Получается слишком много матчей. " +
+                    "Уменьшите количество команд или выберите " +
+                    "заданное число выступлений.");
+            }
+
+            var candidates = GetAllUnique(format, sidesPerEvent, teamsPerSide, teams);
 
             var missing = candidates
                 .Where(x => !frequency.ContainsKey(Key(x)))
@@ -91,6 +117,7 @@ public static class MatchDrawGenerator
 
             return missing;
         }
+
 
         if (teams.Length % slots != 0)
         {

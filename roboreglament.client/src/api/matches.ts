@@ -88,17 +88,6 @@ export function deleteMatch(
   )
 }
 
-export function drawMatches(
-  tournamentId: number,
-  disciplineId: number,
-  request: DrawMatchesRequest,
-): Promise<CompetitionMatch[]> {
-  return apiRequest<CompetitionMatch[]>(
-    `${baseUrl(tournamentId, disciplineId)}/draw`,
-    json('POST', request),
-  )
-}
-
 export function assignMatchJudge(
   tournamentId: number,
   disciplineId: number,
