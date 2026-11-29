@@ -1,15 +1,16 @@
 
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue'
-  import CompetitionProtocolReview
-    from '@/components/tournaments/CompetitionProtocolReview.vue'
+  import CompetitionProtocolReview from '@/components/tournaments/CompetitionProtocolReview.vue'
+  import '@/styles/components/competition-draw-preview.css'
   import {
     getMatches,
     getEligibleMatchTeams,
     createMatch,
     updateMatch,
     deleteMatch,
-    drawMatches,
+    previewDraw,
+    confirmDraw,
     assignMatchJudge,
     removeMatchJudge,
     updateMatchStatus,
@@ -38,6 +39,8 @@
     MatchStatus,
     SaveMatchRequest,
     MatchDrawMode,
+    DrawMatchesRequest,
+    DrawPreviewResponse,
   } from '@/types/match'
 
   import type {
@@ -177,8 +180,6 @@
     })
   }
 
-  // Данные выступлений.
-
   const activeTemplates = computed(() =>
     templates.value.filter(
       item => item.isActive && item.criteria.length > 0,
@@ -190,6 +191,69 @@
 
   const drawMode = ref<MatchDrawMode>('FixedAppearances')
   const drawAppearances = ref(3)
+
+
+  const drawPreview = ref<DrawPreviewResponse | null>(null)
+
+  const previewParameters = ref<DrawMatchesRequest | null>(
+    null,
+  )
+
+  const previewTeamOptions = computed(() => {
+    const ids = new Set(
+      drawPreview.value?.matches.flatMap(match =>
+        match.sides.flatMap(side => side.teamIds),
+      ) ?? [],
+    )
+
+    return eligibleTeams.value.filter(team => ids.has(team.id))
+  })
+
+  const canConfirmPreview = computed(() => {
+    const preview = drawPreview.value
+    const parameters = previewParameters.value
+
+    if (
+      !preview ||
+      !parameters ||
+      !preview.matches.length ||
+      !canPrepare.value ||
+      busy.value ||
+      loading.value
+    ) return false
+
+    return preview.matches.every(match => {
+      if (match.sides.length !==
+        discipline.value?.sidesPerEvent) return false
+
+      const ids = match.sides.flatMap(side => side.teamIds)
+
+      return (
+        ids.every(id => id > 0) &&
+        new Set(ids).size === ids.length &&
+        match.sides.every(side =>
+          side.teamIds.length === parameters.teamsPerSide,
+        )
+      )
+    })
+  })
+
+  watch(
+    [
+      drawMode,
+      drawAppearances,
+      drawTeamsPerSide,
+      drawPrefix,
+      selectedDisciplineId,
+      () => props.tournament.id,
+      reloadVersion,
+    ],
+    () => {
+      drawPreview.value = null
+      previewParameters.value = null
+    },
+  )
+
 
   const teamsPerEvent = computed(() =>
     (discipline.value?.sidesPerEvent ?? 0) *
@@ -563,42 +627,174 @@
     })
   }
 
-
   async function runDraw() {
     const current = discipline.value
+
     if (!current || !canDraw.value) return
 
-    const description = drawMode.value === 'AllUnique'
-      ? 'все недостающие уникальные встречи'
-      : `до ${drawAppearances.value} выступлений на команду`
+    const parameters: DrawMatchesRequest = {
+      teamsPerSide: drawTeamsPerSide.value,
+      protocolTemplateId: null,
+      namePrefix: drawPrefix.value.trim() || null,
+      mode: drawMode.value,
+      appearancesPerTeam: drawAppearances.value,
+    }
+
+    drawPreview.value = null
+    previewParameters.value = null
+
+    await execute(async () => {
+      const preview = await previewDraw(
+        props.tournament.id,
+        current.id,
+        parameters,
+      )
+
+      drawPreview.value = preview
+
+      previewParameters.value = {
+        ...parameters,
+        protocolTemplateId: preview.protocolTemplateId,
+      }
+
+      success.value =
+        `Сформирован предварительный вариант: ` +
+        `${preview.matches.length} выступлений. ` +
+        `Матчи ещё не сохранены.`
+    })
+  }
+
+
+  function swapPreviewTeam(
+    matchIndex: number,
+    sideIndex: number,
+    teamIndex: number,
+    event: Event,
+  ) {
+    const select = event.target as HTMLSelectElement
+    const preview = drawPreview.value
+
+    if (!preview || busy.value) return
+
+    const selectedId = Number(select.value)
+
+    const currentSide =
+      preview.matches[matchIndex]?.sides[sideIndex]
+
+    const originalId = currentSide?.teamIds[teamIndex]
+
+    if (originalId === undefined) return
+    if (originalId === selectedId) return
+
+    const locations: Array<{
+      matchIndex: number
+      sideIndex: number
+      teamIndex: number
+    }> = []
+
+    preview.matches.forEach((match, mi) => {
+      match.sides.forEach((side, si) => {
+        side.teamIds.forEach((id, ti) => {
+          if (id === selectedId) {
+            locations.push({
+              matchIndex: mi,
+              sideIndex: si,
+              teamIndex: ti,
+            })
+          }
+        })
+      })
+    })
+
+    let source = locations.find(
+      location => location.matchIndex === matchIndex,
+    )
+
+    if (!source) {
+      source = locations.find(location => {
+        const sourceMatch = preview.matches[
+          location.matchIndex
+        ]
+
+        return !sourceMatch.sides.some(side =>
+          side.teamIds.includes(originalId),
+        )
+      })
+    }
+
+    if (!source) {
+      error.value =
+        'Не удалось выполнить перестановку без ' +
+        'повторения команды в матче.'
+
+      select.value = String(originalId)
+      return
+    }
+
+    const sourceSide =
+      preview.matches[source.matchIndex]
+        .sides[source.sideIndex]
+
+    currentSide.teamIds[teamIndex] = selectedId
+
+    sourceSide.teamIds[source.teamIndex] = originalId
+
+    error.value = ''
+    success.value =
+      'Состав изменён. Подтвердите жеребьёвку, ' +
+      'чтобы сохранить изменения.'
+  }
+
+
+  async function confirmDrawPreview() {
+    const current = discipline.value
+    const preview = drawPreview.value
+    const parameters = previewParameters.value
+
+    if (
+      !current ||
+      !preview ||
+      !parameters ||
+      !canConfirmPreview.value
+    ) return
 
     if (!window.confirm(
-      `Сформировать ${description}? ` +
-      'Существующие выступления не изменятся.',
+      `Подтвердить и сохранить ${preview.matches.length} ` +
+      'новых выступлений?'
     )) return
 
     await execute(async () => {
-      const created = await drawMatches(
+      const created = await confirmDraw(
         props.tournament.id,
         current.id,
         {
-          teamsPerSide: drawTeamsPerSide.value,
-          protocolTemplateId: null,
-          namePrefix: drawPrefix.value.trim() || null,
-          mode: drawMode.value,
-          appearancesPerTeam: drawAppearances.value,
+          snapshot: preview.snapshot,
+          parameters,
+          matches: preview.matches,
         },
       )
 
+      drawPreview.value = null
+      previewParameters.value = null
+
       success.value =
-        `Добавлено выступлений: ${created.length}.`
+        `Жеребьёвка подтверждена. ` +
+        `Создано выступлений: ${created.length}.`
 
       reload()
     })
   }
 
+  function cancelDrawPreview() {
+    if (busy.value) return
 
-  // Судьи и статусы.
+    drawPreview.value = null
+    previewParameters.value = null
+
+    success.value = 'Предварительная жеребьёвка отменена.'
+    error.value = ''
+  }
+
 
   const judgeInputs = ref<Record<number, string>>({})
 
@@ -966,7 +1162,7 @@
         <!-- Автоматическая жеребьёвка -->
 
 
-        <section v-if="canPrepare" class="competition-box">
+        <section v-if="canPrepare" class="competition-box competition-draw">
           <h3>Автоматическая жеребьёвка</h3>
 
           <p>
@@ -1049,7 +1245,7 @@
             </p>
 
             <p v-if="
-               drawMode ==='FixedAppearances' &&
+               drawMode==='FixedAppearances' &&
                teamsPerEvent>
               0 &&
               eligibleTeams.length % teamsPerEvent !== 0
@@ -1066,13 +1262,100 @@
                       class="btn btn-primary"
                       :disabled="!canDraw"
                       @click="runDraw">
-                Сформировать расписание
+                {{ drawPreview ? 'Перемешать заново' : 'Предварительная жеребьёвка' }}
               </button>
+            </div>
+          </div>
+
+          <div v-if="drawPreview"
+               class="competition-draw-preview">
+            <div class="competition-draw-preview__header">
+              <div>
+                <h3>Предварительное распределение</h3>
+                <p>
+                  Проверьте составы выступлений.
+                  Вы можете поменять команды местами
+                  до сохранения расписания.
+                </p>
+              </div>
+
+              <span class="competition-draw-preview__status">
+                Не сохранено
+              </span>
+            </div>
+
+            <div class="competition-draw-preview__matches">
+              <article v-for="(match, matchIndex) in drawPreview.matches"
+                       :key="matchIndex"
+                       class="competition-draw-preview__match">
+                <div class="competition-draw-preview__match-header">
+                  <strong>{{ match.name }}</strong>
+
+                  <span>№{{ match.number }}</span>
+                </div>
+
+                <div class="competition-draw-preview__sides">
+                  <div v-for="(side, sideIndex) in match.sides"
+                       :key="sideIndex"
+                       class="competition-draw-preview__side">
+                    <h4>
+                      {{ side.name || `Сторона №${sideIndex + 1}` }}
+                    </h4>
+
+                    <label v-for="(teamId, teamIndex) in side.teamIds"
+                           :key="teamIndex"
+                           class="competition-draw-preview__team">
+                      <span>Команда {{ teamIndex + 1 }}</span>
+
+                      <select :value="teamId"
+                              :disabled="busy"
+                              @change="swapPreviewTeam(
+                matchIndex,
+                sideIndex,
+                teamIndex,
+                $event
+              )">
+                        <option v-for="team in previewTeamOptions"
+                                :key="team.id"
+                                :value="team.id">
+                          {{ team.name }}
+                        </option>
+                      </select>
+                    </label>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="competition-draw-preview__footer">
+              <p>
+                Всего новых выступлений:
+                <strong>{{ drawPreview.matches.length }}</strong>
+              </p>
+
+              <div class="competition-draw-preview__actions">
+                <button type="button"
+                        class="btn btn-outline"
+                        :disabled="busy"
+                        @click="cancelDrawPreview">
+                  Отменить
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        :disabled="!canConfirmPreview"
+                        @click="confirmDrawPreview">
+                  {{
+          busy
+            ? 'Сохранение...'
+            : 'Подтвердить и сохранить'
+                  }}
+                </button>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- Ручное создание и редактирование -->
 
         <div class="competition-section-heading">
           <h3>Список выступлений</h3>

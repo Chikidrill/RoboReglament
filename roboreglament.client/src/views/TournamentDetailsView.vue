@@ -13,7 +13,7 @@ import {
   getTournamentStatus,
 } from '@/utils/tournament'
 
-
+import TournamentSchedulePanel from '@/components/tournaments/TournamentSchedulePanel.vue'
 const route = useRoute()
 
 
@@ -218,7 +218,10 @@ watch(
 
         </aside>
       </div>
-      
+         <TournamentSchedulePanel v-if="tournament.status !== 'Draft'"
+            :key="tournament.id"
+            :tournament-id="tournament.id"
+            :tournament-status="tournament.status" />
         <TournamentResultsPanel
           v-if="
             tournament.status === 'InProgress' ||
