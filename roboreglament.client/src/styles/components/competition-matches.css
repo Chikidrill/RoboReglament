@@ -119,15 +119,6 @@
   font-size: 13px;
 }
 
-.competition-status {
-  padding: 7px 12px;
-  border-radius: 20px;
-  background: #edf2fa;
-  color: #315bb5;
-  font-size: 12px;
-  font-weight: 700;
-}
-
 .competition-match-sides {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

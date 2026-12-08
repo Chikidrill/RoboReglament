@@ -1,0 +1,24 @@
+.match-status {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #edf1fa;
+  color: #354f9a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.match-status[data-status="InProgress"] {
+  background: #fff1d6;
+  color: #895e17;
+}
+
+.match-status[data-status="Completed"] {
+  background: #e9f6ee;
+  color: #246c45;
+}
+
+.match-status[data-status="Cancelled"] {
+  background: #f1f2f4;
+  color: #535d6d;
+}

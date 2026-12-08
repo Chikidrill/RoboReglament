@@ -131,32 +131,6 @@
   font-size: 13px;
 }
 
-.judge-status {
-  display: inline-flex;
-  align-items: center;
-  padding: 7px 12px;
-  border-radius: 30px;
-  background: #edf2f9;
-  color: #45618f;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.judge-status--InProgress {
-  background: #eaf6ee;
-  color: #237348;
-}
-
-.judge-status--Completed {
-  background: #e9f1ff;
-  color: #315bb5;
-}
-
-.judge-status--Cancelled {
-  background: #f2f2f2;
-  color: #757575;
-}
-
 .judge-match-card__sides {
   display: grid;
   grid-template-columns: repeat( auto-fit, minmax(200px, 1fr) );

@@ -1,5 +1,7 @@
 
-<script setup lang="ts">import { computed, ref, watch } from 'vue'
+<script setup lang="ts">
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { computed, ref, watch } from 'vue'
 
 import {
   getProtocolTemplates,
@@ -20,6 +22,8 @@ import type {
   PreviewProtocolResponse,
   PreviewScoreRequest,
 } from '@/types/protocol'
+
+const confirmAction = useConfirmDialog()
 
 const props = defineProps<{
   tournament: Tournament
@@ -96,18 +100,13 @@ function resetModes() {
   scoreValues.value = {}
 }
 
-function changeDiscipline(event: Event) {
+async function changeDiscipline(event: Event) {
   const select = event.target as HTMLSelectElement
   const nextId = Number(select.value)
 
-  if (
-    editorOpen.value &&
-    !window.confirm(
-      'Несохранённые изменения будут потеряны. Продолжить?',
-    )
-  ) {
+  if (editorOpen.value) {
     select.value = String(selectedDisciplineId.value)
-    return
+    if (!await confirmAction('Несохранённые изменения будут потеряны. Продолжить?')) return
   }
 
   selectedDisciplineId.value = nextId
@@ -245,7 +244,7 @@ async function remove(template: ProtocolTemplate) {
     isBusy.value
   ) return
 
-  if (!window.confirm(
+  if (!await confirmAction(
     `Удалить шаблон «${template.name}»? ` +
     'Это действие нельзя отменить.',
   )) return
@@ -277,10 +276,10 @@ async function remove(template: ProtocolTemplate) {
   }
 }
 
-function openPreview(template: ProtocolTemplate) {
+async function openPreview(template: ProtocolTemplate) {
   if (
     editorOpen.value &&
-    !window.confirm(
+    !await confirmAction(
       'Несохранённые изменения будут потеряны. Продолжить?',
     )
   ) return

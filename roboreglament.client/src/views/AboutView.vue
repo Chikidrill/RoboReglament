@@ -1,25 +1,26 @@
 
 <script setup lang="ts">
+import heroImage from "@/assets/about.jpg"
 const steps = [
   {
     number: '01',
     title: 'Создать турнир',
-    description: 'Организатор задаёт сроки и условия участия',
+    description: 'Организатор задаёт сроки и условия участия в турнире',
   },
   {
     number: '02',
     title: 'Заявить команду',
-    description: 'Тренер регистрирует команду и текущий состав',
+    description: 'Тренер регистрирует команду на турнир',
   },
   {
     number: '03',
     title: 'Проверить заявку',
-    description: 'Организатор принимает решение о допуске',
+    description: 'Организатор принимает решение о допуске команды к турниру',
   },
   {
     number: '04',
-    title: 'Аккредитовать',
-    description: 'Окончательный состав сохраняется для истории',
+      title: 'Аккредитовать',
+      description: 'Подтверждение состава команды',
   },
 ]
 </script>
@@ -28,41 +29,26 @@ const steps = [
   <div class="about-page">
     <section class="about-intro">
       <h1>О платформе</h1>
-      <p>
-        РобоРегламент — инструмент для организации
-        робототехнических соревнований
-      </p>
     </section>
 
-    <section class="about-hero">
+    <section class="about-hero"
+             :style="{ '--hero-image': `url('${heroImage}')` }">
       <div class="about-hero__content">
-        <span class="about-hero__label">
-          РОБОТЫ · КОМАНДЫ · ТУРНИРЫ
-        </span>
-
         <h2>
-          Соревнования —<br />
+          Соревнования<br />
           по понятным правилам
         </h2>
 
         <p>
-          Единое пространство для организаторов, тренеров
-          и команд: от регистрации до подтверждения участия.
+          Система предназначена для регистрации команд, проведения жеребьёвки, судейства и публикации результатов соревнований.
         </p>
       </div>
 
-      <div class="about-hero__illustration" aria-hidden="true">
-        <span class="about-hero__symbol">✦</span>
-        <span class="about-hero__brand">РОБО</span>
-      </div>
     </section>
 
     <section class="about-workflow">
       <div class="about-workflow__heading">
         <h2>Как работает система</h2>
-        <p>
-          Все основные действия собраны в последовательном процессе.
-        </p>
       </div>
 
       <div class="about-workflow__grid">

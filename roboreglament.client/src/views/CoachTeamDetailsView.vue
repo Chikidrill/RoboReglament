@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
-  import { onUnmounted, ref, watch } from 'vue'
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { onUnmounted, ref, watch } from 'vue'
   import { useRoute, useRouter } from 'vue-router'
 
   import { getMyTeams, updateTeam, deleteTeam } from '@/api/teams'
@@ -20,6 +21,8 @@
   } from '@/types/participant'
 
   import TeamCoachesPanel from '@/components/teams/TeamCoachesPanel.vue'
+
+  const confirmAction = useConfirmDialog()
 
   const route = useRoute()
   const router = useRouter()
@@ -350,7 +353,7 @@
       return
     }
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmAction(
       `Исключить ${getFullName(participant)} из команды?`,
     )
 
@@ -397,7 +400,7 @@
   async function handleDeleteTeam() {
     if (!team.value || isDeletingTeam.value) return
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmAction(
       `Удалить команду «${team.value.name}»? ` +
       'Это действие нельзя отменить.',
     )

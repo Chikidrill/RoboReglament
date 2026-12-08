@@ -37,7 +37,7 @@ async function handleLogin() {
     ) {
       await router.replace(redirect)
     } else {
-      await router.replace({ name: 'account' })
+      await router.replace({ name: 'dashboard-entry' })
     }
   } catch (error) {
     errorMessage.value =
@@ -53,11 +53,7 @@ async function handleLogin() {
 <template>
   <div class="login-page">
     <section class="login-card">
-      <h1>Вход в систему</h1>
-
-      <p class="login-card__description">
-        Доступ к системе управления соревнованиями
-      </p>
+      <h1>Вход</h1>
 
       <div class="login-card__tabs">
         <span class="login-card__tab login-card__tab--active">
@@ -113,7 +109,7 @@ async function handleLogin() {
         <button type="submit"
                 class="btn btn-primary login-form__submit"
                 :disabled="isLoading">
-          {{ isLoading ? 'Выполняется вход...' : 'Войти в аккаунт →' }}
+          {{ isLoading ? 'Выполняется вход...' : 'Вход' }}
         </button>
       </form>
 

@@ -131,7 +131,7 @@ onUnmounted(() => {
             class="site-header__user-trigger"
             :aria-expanded="isOpen"
             aria-controls="user-dropdown-menu"
-            aria-label="Открыть меню пользователя"
+            :aria-label="`Меню пользователя: ${authStore.fullName}`"
             @click="toggleMenu">
       <span class="site-header__user-info">
         <span class="site-header__user-name">
@@ -165,14 +165,9 @@ onUnmounted(() => {
 
       <div class="user-dropdown__divider"></div>
 
-      <RouterLink to="/account/workspace"
+      <RouterLink :to="{ name: 'dashboard-entry' }"
                   class="user-dropdown__item"
                   @click="closeMenu">
-        <span class="user-dropdown__icon"
-              aria-hidden="true">
-          ♙
-        </span>
-
         Личный кабинет
       </RouterLink>
 
@@ -182,11 +177,6 @@ onUnmounted(() => {
               class="user-dropdown__item user-dropdown__item--danger"
               :disabled="isLoggingOut"
               @click="handleLogout">
-        <span class="user-dropdown__icon"
-              aria-hidden="true">
-          ↪
-        </span>
-
         {{ isLoggingOut ? 'Выход...' : 'Выйти' }}
       </button>
 

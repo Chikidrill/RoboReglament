@@ -1,11 +1,11 @@
 
 .dashboard-sidebar {
   position: sticky;
-  top: 88px;
+  top: var(--header-height);
   align-self: start;
-  height: calc(100vh - 88px);
+  height: calc(100vh - var(--header-height));
   overflow-y: auto;
-  background: #f8f9fc;
+  background: var(--color-surface);
   border-right: 1px solid var(--color-border);
 }
 
@@ -77,8 +77,6 @@
   }
 }
 
-/* Выбор рабочего кабинета */
-
 .dashboard-sidebar__workspace {
   margin-bottom: 32px;
 }
@@ -116,4 +114,24 @@
   color: var(--color-primary);
   font-size: 13px;
   font-weight: 600;
+}
+
+.dashboard-sidebar__link::before {
+  content: '';
+  display: block;
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9aa6ba;
+  transition: background-color 0.15s;
+}
+
+.dashboard-sidebar__link:hover::before,
+.dashboard-sidebar__link--active::before {
+  background: var(--color-primary);
+}
+
+.dashboard-sidebar__link--active::before {
+  box-shadow: 0 0 0 3px rgba(62, 75, 142, 0.12);
 }

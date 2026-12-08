@@ -1,5 +1,7 @@
 
-<script setup lang="ts">import { computed, ref, watch } from 'vue'
+<script setup lang="ts">
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/stores/auth'
@@ -44,6 +46,8 @@ import {
   formatDateTime,
   getTournamentStatus,
 } from '@/utils/tournament'
+
+const confirmAction = useConfirmDialog()
 
 const route = useRoute()
 const router = useRouter()
@@ -206,7 +210,7 @@ async function changeStatus() {
 
   if (!id || !next) return
 
-  if (!window.confirm(
+  if (!await confirmAction(
     `${next.label}? Вернуться к предыдущему этапу нельзя.`,
   )) return
 
@@ -230,7 +234,7 @@ async function removeTournament() {
   const id = tournament.value?.id
   if (!id) return
 
-  if (!window.confirm('Удалить черновик турнира?')) return
+  if (!await confirmAction('Удалить черновик турнира?')) return
 
   await run(async () => {
     await deleteTournament(id)
@@ -295,7 +299,7 @@ async function removeDiscipline(discipline: Discipline) {
   const id = tournament.value?.id
   if (!id) return
 
-  if (!window.confirm(
+  if (!await confirmAction(
     `Удалить дисциплину «${discipline.name}»?`,
   )) return
 
@@ -364,7 +368,7 @@ async function removeOrganizer(person: TournamentOrganizer) {
   const id = tournament.value?.id
   if (!id || person.id === authStore.user?.id) return
 
-  if (!window.confirm(
+  if (!await confirmAction(
     `Исключить организатора ${fullName(person)}?`,
   )) return
 

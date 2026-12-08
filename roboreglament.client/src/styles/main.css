@@ -1,7 +1,7 @@
-@import './variables.css';
 @import './global.css';
 
 @import './components/buttons.css';
+@import './components/match-status.css';
 @import './components/header.css';
 @import './components/tournament-card.css';
 @import './components/user-dropdown.css';
@@ -15,7 +15,6 @@
 @import './pages/admin.css';
 @import './layouts.css';
 @import './components/dashboard-sidebar.css';
-@import './pages/dashboard-overview.css';
 @import './pages/coach-teams.css';
 @import './pages/coach-team-details.css';
 @import './components/tournament-applications.css';
@@ -24,7 +23,7 @@
 @import './components/competition-matches.css';
 @import './pages/judge.css';
 @import './components/competition-results.css';
-@import './pages/participant-overview.css'
+@import './pages/participant-overview.css';
 .placeholder-page {
   padding-top: 56px;
 }

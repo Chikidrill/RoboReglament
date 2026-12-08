@@ -11,7 +11,6 @@
     { label: 'Главная', to: '/' },
     { label: 'Турниры', to: '/tournaments' },
     { label: 'О платформе', to: '/about' },
-    { label: 'Регламент', to: '/regulations' },
   ]
 </script>
 
@@ -35,6 +34,12 @@
                     class="site-header__nav-link"
                     exact-active-class="is-active">
           {{ item.label }}
+        </RouterLink>
+        <RouterLink v-if="authStore.isAuthenticated"
+                    :to="{ name: 'dashboard-entry' }"
+                    class="site-header__nav-link"
+                    :class="{ 'is-active': $route.meta.requiresAuth }">
+          Личный кабинет
         </RouterLink>
       </nav>
 

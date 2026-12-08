@@ -3,10 +3,11 @@
   --color-primary: #3e4b8e;
   --color-primary-hover: #303c79;
   --color-background: #ffffff;
-  --color-surface: #fff4eb;
+  --color-surface: #f8f9fc;
   --color-text: #1e2535;
   --color-muted: #6e7788;
   --color-border: #e5eaf0;
+  --header-height: 72px;
   --radius-md: 10px;
   --radius-lg: 16px;
 }

@@ -23,13 +23,6 @@
     color: var(--color-text);
   }
 
-  .schedule-panel__heading p {
-    margin: 0;
-    color: var(--color-muted);
-    font-size: 13px;
-    line-height: 1.6;
-  }
-
 .schedule-panel__toolbar {
   margin: 24px 0 20px;
 }
@@ -56,76 +49,65 @@
 
 .schedule-panel__list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
 
 .schedule-panel__match {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
   min-width: 0;
-  padding: 20px;
   border: 1px solid var(--color-border);
   border-radius: 12px;
   background: #ffffff;
 }
 
 .schedule-panel__match-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-  .schedule-panel__match-heading h3 {
-    margin: 0 0 8px;
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--color-text);
-  }
-
-  .schedule-panel__match-heading p {
-    margin: 0;
-    font-size: 13px;
-    color: var(--color-muted);
-  }
-
-.schedule-panel__status {
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto auto;
   align-items: center;
-  padding: 7px 11px;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
+  gap: 8px 12px;
+  padding: 12px;
+  cursor: pointer;
 }
 
-.schedule-panel__status--Scheduled {
-  background: #edf1fa;
-  color: #354f9a;
+.schedule-panel__match-heading::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
 }
 
-.schedule-panel__status--InProgress {
-  background: #fff1d6;
-  color: #895e17;
+.schedule-panel__match[open] > summary::before {
+  transform: rotate(45deg);
 }
 
-.schedule-panel__status--Completed {
-  background: #e9f6ee;
-  color: #246c45;
+.schedule-panel__match-name {
+  font-weight: 600;
 }
 
-.schedule-panel__status--Cancelled {
-  background: #f1f2f4;
-  color: #69717f;
+.schedule-panel__match-time {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .schedule-panel__match-heading {
+    grid-template-columns: 12px minmax(0, 1fr);
+  }
+
+  .schedule-panel__match-time,
+  .schedule-panel__match-heading .match-status {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 .schedule-panel__sides {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding: 0 12px 12px;
 }
 
 .schedule-panel__side {

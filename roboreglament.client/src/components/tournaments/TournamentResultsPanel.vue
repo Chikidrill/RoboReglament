@@ -260,7 +260,10 @@ onUnmounted(() => controller?.abort())</script>
             </p>
 
             <div v-else
-                 class="results-panel__table-scroll">
+                 class="results-panel__table-scroll"
+                 role="region"
+                 aria-label="Рейтинг команд"
+                 tabindex="0">
               <table class="results-panel__table">
                 <thead>
                   <tr>
@@ -350,7 +353,10 @@ onUnmounted(() => controller?.abort())</script>
                 </span>
               </summary>
 
-              <div class="results-panel__table-scroll">
+              <div class="results-panel__table-scroll"
+                   role="region"
+                   aria-label="Баллы выступления"
+                   tabindex="0">
                 <table class="results-panel__table">
                   <thead>
                     <tr>

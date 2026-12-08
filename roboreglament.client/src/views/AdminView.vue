@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
-  import {
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import {
     computed,
     onMounted,
     onUnmounted,
@@ -14,6 +15,8 @@
   } from '@/api/admin'
   import { useAuthStore } from '@/stores/auth'
   import type { AdminUser } from '@/types/admin'
+
+  const confirmAction = useConfirmDialog()
 
   const users = ref<AdminUser[]>([])
   const isLoading = ref(true)
@@ -213,7 +216,7 @@
       ? 'снять права администратора'
       : 'назначить администратором'
 
-    const confirmed = window.confirm(
+    const confirmed = await confirmAction(
       `Вы действительно хотите ${actionText} ` +
       `пользователя ${getFullName(user)}?`,
     )

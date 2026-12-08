@@ -58,9 +58,10 @@
 .tournaments-filters__reset {
   height: 50px;
   padding: 0 18px;
-  border: 0;
+  border: 1px solid;
   border-radius: 10px;
-  background: #fff4eb;
+  border-color: var(--color-border);
+  background: #fff;
   color: var(--color-primary);
   cursor: pointer;
   font: inherit;
@@ -69,7 +70,8 @@
 }
 
   .tournaments-filters__reset:hover {
-    background: #f6e9dc;
+    background: var(--color-primary);
+    color: #fff;
   }
 
 .tournaments-results {

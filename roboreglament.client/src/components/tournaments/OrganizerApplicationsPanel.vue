@@ -1,5 +1,7 @@
 
-<script setup lang="ts">import { computed, ref, watch } from 'vue'
+<script setup lang="ts">
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { computed, ref, watch } from 'vue'
 
 import {
   getTournamentApplications,
@@ -14,6 +16,8 @@ import {
 
 import type { Tournament } from '@/types/tournament'
 import type { TournamentApplication } from '@/types/application'
+
+const confirmAction = useConfirmDialog()
 
 const props = defineProps<{
   tournament: Tournament
@@ -119,7 +123,7 @@ async function review(
     return
   }
 
-  if (!window.confirm(
+  if (!await confirmAction(
     `${status === 'Approved' ? 'Одобрить' : 'Отклонить'} ` +
     `заявку команды «${application.teamName}»?`,
   )) return
@@ -151,7 +155,7 @@ async function review(
 async function accredit(application: TournamentApplication) {
   if (busyId.value !== null || !canAccredit(application)) return
 
-  if (!window.confirm(
+  if (!await confirmAction(
     `Аккредитовать команду «${application.teamName}»? ` +
     'После этого заявленный состав будет зафиксирован.',
   )) return
