@@ -1,35 +1,39 @@
+
 .home-hero {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 44px;
+  display: flex;
   align-items: center;
-  padding: 34px;
+  min-height: 420px;
+  padding: clamp(24px, 4vw, 56px);
   border-radius: 20px;
-  background: var(--color-surface);
+  overflow: hidden;
+  background-color: #182035;
+  background-image: linear-gradient( 90deg, rgba(18, 24, 42, 0.76) 0%, rgba(18, 24, 42, 0.65) 35%, rgba(18, 24, 42, 0.40) 70%, rgba(18, 24, 42, 0.25) 100% ), var(--hero-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
-.eyebrow {
-  display: inline-block;
-  padding: 9px 16px;
-  border-radius: 30px;
-  background: #ffffff;
-  color: var(--color-primary);
-  font-size: 11px;
-  font-weight: 600;
+.home-hero__content {
+  width: 100%;
+  max-width: 580px;
 }
+
+
 
 .home-hero h1 {
   max-width: 590px;
   margin: 22px 0;
-  color: #25345a;
-  font-size: clamp(30px, 3vw, 42px);
+  color: #fff;
+  font-size: clamp(30px, 5.8vw, 68px);
+  overflow-wrap: anywhere;
   line-height: 1.18;
 }
 
 .home-hero__content > p {
-  max-width: 530px;
-  color: var(--color-muted);
-  line-height: 1.6;
+  max-width: 500px;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.7;
 }
 
 .home-hero__actions {
@@ -38,48 +42,6 @@
   gap: 12px;
   margin-top: 26px;
 }
-
-.home-hero__steps {
-  padding: 24px;
-  background: #ffffff;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-}
-
-  .home-hero__steps h2 {
-    margin: 0 0 20px;
-    font-size: 17px;
-  }
-
-.step {
-  display: flex;
-  gap: 14px;
-  padding: 13px 0;
-  border-top: 1px solid var(--color-border);
-}
-
-  .step > span {
-    display: flex;
-    flex: 0 0 36px;
-    align-items: center;
-    justify-content: center;
-    height: 36px;
-    border-radius: 10px;
-    background: #edf1fa;
-    color: var(--color-primary);
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  .step strong {
-    font-size: 13px;
-  }
-
-  .step p {
-    margin: 6px 0 0;
-    color: var(--color-muted);
-    font-size: 12px;
-  }
 
 .home-navigation {
   margin-top: 44px;
@@ -92,7 +54,7 @@
 
 .navigation-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 18px;
 }
 
@@ -103,21 +65,13 @@
   transition: border-color 0.15s;
 }
 
-  .navigation-card:hover {
+  .navigation-card:is(:hover, :focus-visible) {
     border-color: var(--color-primary);
   }
 
-  .navigation-card > span {
-    display: inline-block;
-    padding: 12px;
-    border-radius: 10px;
-    background: #edf1fa;
-    color: var(--color-primary);
-    font-weight: 700;
-  }
 
   .navigation-card h3 {
-    margin: 22px 0 8px;
+    margin: 0 0 8px;
     font-size: 17px;
   }
 
@@ -127,10 +81,6 @@
     font-size: 13px;
     line-height: 1.5;
   }
-
-
-
-/* Ближайшие турниры */
 
 .home-tournaments {
   margin-top: 48px;
@@ -180,16 +130,17 @@
   text-align: center;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 600px) {
+  .home-hero {
+    background-image: linear-gradient(rgb(18 24 42 / 72%), rgb(18 24 42 / 60%)), var(--hero-image);
+  }
+
+  .home-tournaments__header {
+    flex-wrap: wrap;
+    gap: 8px 16px;
+  }
+
   .home-tournaments__grid {
     grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  .home-tournaments__header {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
   }
 }

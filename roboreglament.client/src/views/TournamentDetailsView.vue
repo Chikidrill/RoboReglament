@@ -1,7 +1,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, nextTick } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import CoachApplicationPanel from '@/components/tournaments/CoachApplicationPanel.vue'
 import { useAuthStore } from '@/stores/auth'
 import { getTournamentById } from '@/api/tournaments'
@@ -15,6 +15,7 @@ import {
 
 import TournamentSchedulePanel from '@/components/tournaments/TournamentSchedulePanel.vue'
 const route = useRoute()
+const router = useRouter()
 
 
 const authStore = useAuthStore()
@@ -43,6 +44,29 @@ const canApply = computed(() =>
   statusInfo.value.label === 'Регистрация открыта',
 )
 
+const hasSchedule = computed(() =>
+  tournament.value !== null && tournament.value.status !== 'Draft',
+)
+
+const hasResults = computed(() =>
+  tournament.value?.status === 'InProgress' || tournament.value?.status === 'Completed',
+)
+
+const tabs = computed(() => [
+  { id: 'overview', label: 'О турнире' },
+  { id: 'disciplines', label: 'Дисциплины' },
+  ...(hasSchedule.value ? [{ id: 'schedule', label: 'Расписание' }] : []),
+  ...(hasResults.value ? [{ id: 'results', label: 'Результаты' }] : []),
+])
+
+const activeTab = computed(() =>
+  tabs.value.find(tab => route.hash === `#${tab.id}`)?.id ?? 'overview',
+)
+
+function selectTab(id: string) {
+  void router.push({ hash: id === 'overview' ? '' : `#${id}` })
+}
+
 async function loadTournament(
   idParam: unknown,
   signal: AbortSignal,
@@ -62,7 +86,8 @@ async function loadTournament(
   }
 
   try {
-    tournament.value = await getTournamentById(id, signal)
+    const loaded = await getTournamentById(id, signal)
+    if (!signal.aborted) tournament.value = loaded
   } catch (err) {
     if (!signal.aborted) {
       error.value =
@@ -89,21 +114,20 @@ watch(
   { immediate: true },
 )
 
-  watch(
-    [tournament, () => route.hash],
-    async ([current, hash]) => {
-      if (
-        current &&
-        hash === '#results' &&
-        (current.status === 'InProgress' ||
-          current.status === 'Completed')
-      ) {
-        await nextTick()
-        document.getElementById('results')
-          ?.scrollIntoView({ behavior: 'smooth' })
-      }
-    },
-  )
+watch(tournament, async current => {
+  if (!current) return
+
+  const target = route.hash === '#participation'
+    ? 'participation'
+    : activeTab.value !== 'overview' ? 'tournament-sections' : null
+
+  if (target) {
+    await nextTick()
+    if (tournament.value === current) {
+      document.getElementById(target)?.scrollIntoView()
+    }
+  }
+})
 
 </script>
 
@@ -145,29 +169,7 @@ watch(
       </div>
 
       <div class="tournament-details__grid">
-        <div class="tournament-details__main">
-          <h2>О турнире</h2>
-
-          <p class="tournament-details__description">
-            {{ tournament.description || 'Описание пока не добавлено.' }}
-          </p>
-
-          <section class="tournament-disciplines">
-            <h2>Дисциплины</h2>
-
-            <article v-for="discipline in tournament.disciplines"
-                     :key="discipline.id">
-              <h3>{{ discipline.name }}</h3>
-
-              <p v-if="discipline.description">
-                {{ discipline.description }}
-              </p>
-            </article>
-          </section>
-
-        </div>
-
-        <aside class="tournament-details__aside">
+        <aside id="participation" class="tournament-details__aside">
           <h2>Участие в турнире</h2>
 
           <div class="details-field">
@@ -217,19 +219,60 @@ watch(
           </p>
 
         </aside>
+
+        <div class="tournament-details__content">
+          <nav id="tournament-sections"
+               class="tournament-details__sections"
+               aria-label="Разделы турнира">
+            <button v-for="tab in tabs"
+                    :key="tab.id"
+                    type="button"
+                    class="btn btn-outline"
+                    :aria-controls="tab.id"
+                    :aria-pressed="activeTab === tab.id"
+                    @click="selectTab(tab.id)">
+              {{ tab.label }}
+            </button>
+          </nav>
+
+          <div class="tournament-details__panels">
+            <section v-show="activeTab === 'overview'"
+                     id="overview"
+                     class="tournament-details__main">
+              <h2>О турнире</h2>
+
+              <p class="tournament-details__description">
+                {{ tournament.description || 'Описание пока не добавлено.' }}
+              </p>
+            </section>
+
+            <section v-show="activeTab === 'disciplines'"
+                     id="disciplines"
+                     class="tournament-disciplines tournament-details__main">
+              <h2>Дисциплины</h2>
+              <p v-if="!tournament.disciplines.length">Дисциплины ещё не добавлены.</p>
+
+              <article v-for="discipline in tournament.disciplines"
+                       :key="discipline.id">
+                <h3>{{ discipline.name }}</h3>
+
+                <p v-if="discipline.description">
+                  {{ discipline.description }}
+                </p>
+              </article>
+            </section>
+
+            <TournamentSchedulePanel v-if="hasSchedule"
+                                     v-show="activeTab === 'schedule'"
+                                     :tournament-id="tournament.id"
+                                     :tournament-status="tournament.status" />
+
+            <TournamentResultsPanel v-if="hasResults"
+                                    v-show="activeTab === 'results'"
+                                    :tournament-id="tournament.id" />
+          </div>
+        </div>
       </div>
-         <TournamentSchedulePanel v-if="tournament.status !== 'Draft'"
-            :key="tournament.id"
-            :tournament-id="tournament.id"
-            :tournament-status="tournament.status" />
-        <TournamentResultsPanel
-          v-if="
-            tournament.status === 'InProgress' ||
-            tournament.status === 'Completed'
-          "
-          :key="tournament.id"
-          :tournament-id="tournament.id"
-        />
 
     </template>
   </section>

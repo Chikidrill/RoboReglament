@@ -162,12 +162,7 @@ onUnmounted(() => controller?.abort())</script>
 <template>
   <section id="schedule" class="schedule-panel">
     <div class="schedule-panel__heading">
-      <div>
-        <h2>Расписание выступлений</h2>
-        <p>
-          Матчи, заезды и участвующие команды по дисциплинам.
-        </p>
-      </div>
+      <h2>Расписание выступлений</h2>
 
       <button type="button"
               class="btn btn-outline"
@@ -219,31 +214,26 @@ onUnmounted(() => controller?.abort())</script>
           </p>
 
           <div v-else class="schedule-panel__list">
-            <article v-for="match in selectedDiscipline.matches"
+            <details v-for="match in selectedDiscipline.matches"
                      :key="match.matchId"
                      class="schedule-panel__match">
-              <div class="schedule-panel__match-heading">
-                <div>
-                  <h3>
+              <summary class="schedule-panel__match-heading">
+                <span class="schedule-panel__match-name">
                     {{
                       match.name ||
                       (selectedDiscipline.format === 'Run'
                         ? `Заезд №${match.number}`
                         : `Матч №${match.number}`)
                     }}
-                  </h3>
+                </span>
 
-                  <p>
-                    <span aria-hidden="true">◷</span>
-                    {{ matchTime(match.scheduledAt) }}
-                  </p>
-                </div>
+                <span class="schedule-panel__match-time">{{ matchTime(match.scheduledAt) }}</span>
 
-                <span class="schedule-panel__status"
-                      :class="`schedule-panel__status--${match.status}`">
+                <span class="match-status"
+                      :data-status="match.status">
                   {{ statusLabel(match.status) }}
                 </span>
-              </div>
+              </summary>
 
               <div class="schedule-panel__sides">
                 <div v-for="side in match.sides"
@@ -276,7 +266,7 @@ onUnmounted(() => controller?.abort())</script>
                   </p>
                 </div>
               </div>
-            </article>
+            </details>
           </div>
         </template>
       </template>

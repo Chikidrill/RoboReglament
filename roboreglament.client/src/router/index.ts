@@ -13,8 +13,8 @@ import RegisterView from '@/views/RegisterView.vue'
 import AdminView from '@/views/AdminView.vue'
 import AccountView from '@/views/AccountView.vue'
 import { useAuthStore } from '@/stores/auth'
-import DashboardLayout from '@/layouts/DashboardLayout.vue'
-import DashboardOverviewView from '@/views/DashboardOverviewView.vue'
+import { dashboardRoleRoutes, useDashboardStore } from '@/stores/dashboard'
+import DashboardLayout from '@/layouts/DashBoardLayout.vue'
 import CoachTeamView from '@/views/CoachTeamView.vue'
 import CoachTeamDetailsView from '@/views/CoachTeamDetailsView.vue'
 import CoachApplicationsView from '@/views/CoachApplicationsView.vue'
@@ -57,15 +57,6 @@ const router = createRouter({
           },
         },
         {
-          path: 'regulations',
-          name: 'regulations',
-          component: PlaceholderView,
-          props: {
-            title: 'Регламент',
-            description: 'Правила проведения соревнований.',
-          },
-        },
-        {
           path: 'login',
           name: 'login',
           component: LoginView,
@@ -103,8 +94,8 @@ const router = createRouter({
         },
         {
           path: 'workspace',
-          name: 'dashboard-overview',
-          component: DashboardOverviewView,
+          name: 'dashboard-entry',
+          children: [],
         },
         {
           path: 'teams',
@@ -226,7 +217,12 @@ router.beforeEach(async (to) => {
     authStore.isAuthenticated &&
     (to.name === 'login' || to.name === 'register')
   ) {
-    return { name: 'account' }
+    return { name: 'dashboard-entry' }
+  }
+
+  if (to.name === 'dashboard-entry') {
+    const role = useDashboardStore().activeRole
+    return { name: role ? dashboardRoleRoutes[role] : 'account' }
   }
 
   // Проверка ролей

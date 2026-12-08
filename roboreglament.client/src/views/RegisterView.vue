@@ -76,11 +76,7 @@ async function handleRegister() {
 <template>
   <div class="register-page">
     <section class="register-card">
-      <h1>Создание аккаунта</h1>
-
-      <p class="register-card__description">
-        Зарегистрируйтесь для участия в соревнованиях
-      </p>
+      <h1>Регистрация</h1>
 
       <form class="register-form" @submit.prevent="handleRegister">
         <div class="register-form__row">

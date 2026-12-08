@@ -8,7 +8,7 @@
 }
 
 .site-header__inner {
-  min-height: 88px;
+  min-height: calc(var(--header-height) - 3px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,8 +26,8 @@
 
 .site-header__logo {
   display: block;
-  width: 60px;
-  height: 60px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   flex-shrink: 0;
 }
@@ -35,17 +35,17 @@
 .site-header__nav {
   display: flex;
   align-items: center;
-  gap: 28px;
-  height: 88px;
+  gap: clamp(12px, 2vw, 24px);
+  min-height: calc(var(--header-height) - 3px);
 }
 
 .site-header__nav-link {
   display: flex;
   align-items: center;
-  height: 88px;
+  min-height: calc(var(--header-height) - 3px);
   border-bottom: 2px solid transparent;
   color: var(--color-muted);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -147,4 +147,91 @@
   color: #b42336;
   font-size: 12px;
   text-align: center;
+}
+
+@media (max-width: 960px) {
+  .site-header {
+    position: relative;
+  }
+
+  .site-header__inner.page-container,
+  .dashboard-layout .site-header__inner.page-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    width: 100%;
+    padding: 8px clamp(12px, 3vw, 24px) 0;
+  }
+
+  .site-header__nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    min-height: 0;
+    flex-wrap: wrap;
+    gap: 0 16px;
+  }
+
+  .site-header__nav-link {
+    min-height: 40px;
+    font-size: 15px;
+  }
+
+  .site-header__actions {
+    justify-content: flex-end;
+  }
+
+  .site-header__brand {
+    gap: 6px;
+    font-size: clamp(14px, 3.6vw, 21px);
+  }
+
+  .site-header__logo {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 960px) and (min-width: 901px) {
+  .dashboard-layout .dashboard-sidebar {
+    position: static;
+    height: auto;
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 520px) {
+  .site-header__nav {
+    gap: 0 10px;
+  }
+
+  .site-header__nav-link {
+    font-size: 14px;
+  }
+
+  .site-header__actions {
+    gap: 4px;
+  }
+
+  .site-header__actions .btn {
+    padding-inline: 8px;
+  }
+
+  .site-header__user-info {
+    max-width: min(160px, 34vw);
+  }
+
+  .site-header__user .site-header__avatar {
+    display: none;
+  }
+}
+
+@media (max-width: 370px) {
+  .site-header__inner.page-container,
+  .dashboard-layout .site-header__inner.page-container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-header__nav {
+    grid-row: 3;
+  }
 }

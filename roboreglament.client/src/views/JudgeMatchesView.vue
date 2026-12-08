@@ -209,8 +209,8 @@
             </p>
           </div>
 
-          <span class="judge-status"
-                :class="`judge-status--${match.status}`">
+          <span class="match-status"
+                :data-status="match.status">
             {{ statusText(match.status) }}
           </span>
         </div>

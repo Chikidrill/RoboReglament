@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue'
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { computed, ref, watch } from 'vue'
   import CompetitionProtocolReview from '@/components/tournaments/CompetitionProtocolReview.vue'
   import '@/styles/components/competition-draw-preview.css'
   import {
@@ -46,6 +47,8 @@
   import type {
     ProtocolTemplate,
   } from '@/types/protocol'
+
+  const confirmAction = useConfirmDialog()
 
   const props = defineProps<{
     tournament: Tournament
@@ -361,16 +364,16 @@
     }
   }
 
-  function changeDiscipline(event: Event) {
+  async function changeDiscipline(event: Event) {
     const select = event.target as HTMLSelectElement
 
-    if (formOpen.value &&
-      !window.confirm('Закрыть форму без сохранения?')) {
+    const nextId = Number(select.value)
+    if (formOpen.value) {
       select.value = String(selectedDisciplineId.value)
-      return
+      if (!await confirmAction('Закрыть форму без сохранения?')) return
     }
 
-    selectedDisciplineId.value = Number(select.value)
+    selectedDisciplineId.value = nextId
     closeForm()
     error.value = ''
     success.value = ''
@@ -615,7 +618,7 @@
     const current = discipline.value
     if (!current || !canPrepare.value) return
 
-    if (!window.confirm(
+    if (!await confirmAction(
       `Удалить ${match.name ?? `выступление №${match.number}`}?`,
     )) return
 
@@ -683,7 +686,7 @@
 
     const originalId = currentSide?.teamIds[teamIndex]
 
-    if (originalId === undefined) return
+    if (!currentSide || originalId === undefined) return
     if (originalId === selectedId) return
 
     const locations: Array<{
@@ -716,7 +719,7 @@
           location.matchIndex
         ]
 
-        return !sourceMatch.sides.some(side =>
+        return sourceMatch && !sourceMatch.sides.some(side =>
           side.teamIds.includes(originalId),
         )
       })
@@ -732,8 +735,9 @@
     }
 
     const sourceSide =
-      preview.matches[source.matchIndex]
-        .sides[source.sideIndex]
+      preview.matches[source.matchIndex]?.sides[source.sideIndex]
+
+    if (!sourceSide) return
 
     currentSide.teamIds[teamIndex] = selectedId
 
@@ -758,7 +762,7 @@
       !canConfirmPreview.value
     ) return
 
-    if (!window.confirm(
+    if (!await confirmAction(
       `Подтвердить и сохранить ${preview.matches.length} ` +
       'новых выступлений?'
     )) return
@@ -835,7 +839,7 @@
     const current = discipline.value
     if (!current) return
 
-    if (!window.confirm('Снять судью с выступления?'))
+    if (!await confirmAction('Снять судью с выступления?'))
       return
 
     await execute(async () => {
@@ -858,7 +862,7 @@
     const current = discipline.value
     if (!current) return
 
-    if (!window.confirm('Подтвердить изменение статуса?'))
+    if (!await confirmAction('Подтвердить изменение статуса?'))
       return
 
     await execute(async () => {
@@ -1541,7 +1545,7 @@
                 </p>
               </div>
 
-              <span class="competition-status">
+              <span class="match-status" :data-status="match.status">
                 {{ statusText(match.status) }}
               </span>
             </div>

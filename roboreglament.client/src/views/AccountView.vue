@@ -100,11 +100,7 @@
 
 <template>
   <section class="account-page">
-    <h1>Личный кабинет</h1>
-
-    <p class="account-page__description">
-      Информация о вашей учётной записи
-    </p>
+    <h1>Профиль</h1>
 
     <div v-if="authStore.user"
          class="account-card">
@@ -119,7 +115,6 @@
         </div>
       </div>
 
-      <!-- Публичный ID -->
       <div class="account-card__public-id">
         <div>
           <span class="account-card__id-label">
@@ -129,11 +124,6 @@
           <strong class="account-card__id-value">
             {{ authStore.user.publicId }}
           </strong>
-
-          <p class="account-card__id-hint">
-            Используйте этот ID для поиска вашего
-            аккаунта внутри платформы.
-          </p>
         </div>
 
         <button type="button"
@@ -181,10 +171,6 @@
         <div class="account-password__heading">
           <div>
             <h3>Смена пароля</h3>
-            <p>
-              Вы можете изменить пароль для входа
-              в свою учётную запись.
-            </p>
           </div>
 
           <button type="button"

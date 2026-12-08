@@ -4,6 +4,7 @@
   import { useRoute, useRouter } from 'vue-router'
 
   import {
+    dashboardRoleRoutes,
     dashboardRoles,
     useDashboardStore,
   } from '@/stores/dashboard'
@@ -40,9 +41,9 @@
     const target = event.target as HTMLSelectElement
     const role = target.value as DashboardRole
 
-    dashboardStore.setRole(role)
-
-    void router.push({ name: 'dashboard-overview' })
+    // Пока переход не завершён, может сработать подтверждение выхода со страницы.
+    target.value = dashboardStore.activeRole ?? ''
+    void router.push({ name: dashboardRoleRoutes[role] })
   }
 
 
@@ -119,17 +120,9 @@
 
       <nav class="dashboard-sidebar__nav"
            aria-label="Навигация рабочего кабинета">
-        <RouterLink to="/account/workspace"
-                    class="dashboard-sidebar__link"
-                    exact-active-class="dashboard-sidebar__link--active">
-          <span aria-hidden="true">▦</span>
-          Обзор
-        </RouterLink>
-
         <RouterLink to="/account"
                     class="dashboard-sidebar__link"
                     exact-active-class="dashboard-sidebar__link--active">
-          <span aria-hidden="true">◯</span>
           Профиль
         </RouterLink>
 
@@ -137,14 +130,12 @@
                     to="/admin"
                     class="dashboard-sidebar__link"
                     exact-active-class="dashboard-sidebar__link--active">
-          <span aria-hidden="true">♙</span>
           Пользователи
         </RouterLink>
         <RouterLink v-if="isCoachWorkspace"
                     to="/account/teams"
                     class="dashboard-sidebar__link"
                     exact-active-class="dashboard-sidebar__link--active">
-          <span aria-hidden="true">◦</span>
           Мои команды
         </RouterLink>
 
@@ -152,14 +143,12 @@
                     to="/account/applications"
                     class="dashboard-sidebar__link"
                     exact-active-class="dashboard-sidebar__link--active">
-          <span aria-hidden="true">▤</span>
           Мои заявки
         </RouterLink>
         <RouterLink v-if="isOrganizerWorkspace"
                     :to="{ name: 'organizer-tournaments' }"
                     class="dashboard-sidebar__link"
                     active-class="dashboard-sidebar__link--active">
-          <span aria-hidden="true">▦</span>
           Мои турниры
         </RouterLink>
 
@@ -167,7 +156,6 @@
                     :to="{ name: 'judge-matches' }"
                     class="dashboard-sidebar__link"
                     active-class="dashboard-sidebar__link--active">
-          <span aria-hidden="true">▤</span>
           Мои выступления
         </RouterLink>
 
@@ -175,7 +163,6 @@
                     :to="{ name: 'participant-overview' }"
                     class="dashboard-sidebar__link"
                     active-class="dashboard-sidebar__link--active">
-          <span aria-hidden="true">▤</span>
           Моё участие
         </RouterLink>
 

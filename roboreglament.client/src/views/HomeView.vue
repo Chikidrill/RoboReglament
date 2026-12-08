@@ -1,11 +1,9 @@
-
-
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-
 import { getTournaments } from '@/api/tournaments'
 import TournamentCard from '@/components/tournaments/TournamentCard.vue'
 import type { Tournament } from '@/types/tournament'
+import heroImage from '@/assets/home.jpg'
 
 const tournaments = ref<Tournament[]>([])
 const isLoading = ref(true)
@@ -67,22 +65,20 @@ onUnmounted(() => {
 
 <template>
   <div class="home-page">
-    <section class="home-hero">
+    <section class="home-hero"
+             :style="{ '--hero-image': `url('${heroImage}')` }">
       <div class="home-hero__content">
-        <span class="eyebrow">ЕДИНАЯ СИСТЕМА СОРЕВНОВАНИЙ</span>
-
         <h1>
-          РобоРегламент — пространство для соревнований
+          РобоРегламент
         </h1>
 
         <p>
-          Создавайте турниры, заявляйте команды и следите
-          за участием — всё необходимое в одном месте.
+          Платформа для организации и проведения соревнований по робототехнике.
         </p>
 
         <div class="home-hero__actions">
           <RouterLink to="/tournaments" class="btn btn-primary">
-            Перейти к турнирам →
+            Найти соревнование
           </RouterLink>
 
           <RouterLink to="/about" class="btn btn-outline">
@@ -90,62 +86,27 @@ onUnmounted(() => {
           </RouterLink>
         </div>
       </div>
-
-      <div class="home-hero__steps">
-        <h2>Путь команды</h2>
-
-        <div class="step">
-          <span>01</span>
-          <div>
-            <strong>Выбрать соревнование</strong>
-            <p>Посмотреть условия и сроки</p>
-          </div>
-        </div>
-
-        <div class="step">
-          <span>02</span>
-          <div>
-            <strong>Подать заявку</strong>
-            <p>Заявить команду и её состав</p>
-          </div>
-        </div>
-
-        <div class="step">
-          <span>03</span>
-          <div>
-            <strong>Пройти аккредитацию</strong>
-            <p>Подтвердить участие</p>
-          </div>
-        </div>
-      </div>
     </section>
 
     <section class="home-navigation">
-      <h2>Быстрый доступ</h2>
+      <h2>Разделы платформы</h2>
 
       <div class="navigation-grid">
         <RouterLink to="/tournaments" class="navigation-card">
-          <span>01</span>
           <h3>Турниры</h3>
-          <p>Соревнования, даты и условия участия</p>
+          <p>Расписание и регистрация</p>
         </RouterLink>
 
-        <RouterLink to="/login" class="navigation-card">
-          <span>02</span>
-          <h3>Мои команды</h3>
-          <p>Участники и составы команд</p>
+        <RouterLink :to="{ name: 'coach-teams' }"
+                    class="navigation-card">
+          <h3>Тренерам</h3>
+          <p>Управление составами команд и заявками на турниры</p>
         </RouterLink>
 
-        <RouterLink to="/login" class="navigation-card">
-          <span>03</span>
+        <RouterLink :to="{ name: 'organizer-tournaments' }"
+                    class="navigation-card">
           <h3>Организаторам</h3>
-          <p>Создание турниров и работа с заявками</p>
-        </RouterLink>
-
-        <RouterLink to="/regulations" class="navigation-card">
-          <span>04</span>
-          <h3>Регламент</h3>
-          <p>Правила проведения соревнований</p>
+          <p>Управление турнирами</p>
         </RouterLink>
       </div>
     </section>
@@ -154,7 +115,6 @@ onUnmounted(() => {
       <div class="home-tournaments__header">
         <div>
           <h2>Ближайшие турниры</h2>
-          <p>Актуальные соревнования и сроки регистрации</p>
         </div>
 
         <RouterLink to="/tournaments" class="home-tournaments__link">

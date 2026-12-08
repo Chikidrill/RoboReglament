@@ -1,5 +1,7 @@
 
-<script setup lang="ts">import {
+<script setup lang="ts">
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import {
   computed,
   onUnmounted,
   ref,
@@ -12,6 +14,8 @@ import {
 } from '@/api/protocol-review'
 
 import type { ProtocolReview } from '@/types/protocol-review'
+
+const confirmAction = useConfirmDialog()
 
 const props = defineProps<{
   tournamentId: number
@@ -79,7 +83,7 @@ async function load() {
 async function reopen(protocolId: number) {
   if (!props.editable || busy.value) return
 
-  if (!window.confirm(
+  if (!await confirmAction(
     'Вернуть протокол судье на исправление? ' +
     'Судья сможет изменить оценки и отправить его повторно.',
   )) return

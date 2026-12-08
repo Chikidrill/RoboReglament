@@ -1,5 +1,7 @@
 
-<script setup lang="ts">import { computed, ref } from 'vue'
+<script setup lang="ts">
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { computed, ref } from 'vue'
 
 import type {
   TournamentApplication,
@@ -16,6 +18,8 @@ import {
   getApplicationStatusLabel,
   formatApplicationDate,
 } from '@/utils/application'
+
+const confirmAction = useConfirmDialog()
 
 const props = defineProps<{
   application: TournamentApplication
@@ -102,7 +106,7 @@ async function performAction(action: Action) {
       'Удалить черновик заявки?',
   }
 
-  if (!window.confirm(confirmations[action])) return
+  if (!await confirmAction(confirmations[action])) return
 
   busy.value = action
   error.value = ''

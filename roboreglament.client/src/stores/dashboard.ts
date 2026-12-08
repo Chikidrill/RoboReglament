@@ -15,6 +15,14 @@ export const dashboardRoles = [
 export type DashboardRole =
   (typeof dashboardRoles)[number]['value']
 
+export const dashboardRoleRoutes = {
+  Administrator: 'admin',
+  Organizer: 'organizer-tournaments',
+  Coach: 'coach-teams',
+  Judge: 'judge-matches',
+  Participant: 'participant-overview',
+} satisfies Record<DashboardRole, string>
+
 export const useDashboardStore = defineStore('dashboard', () => {
   const authStore = useAuthStore()
 

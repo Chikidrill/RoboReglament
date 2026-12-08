@@ -1,5 +1,7 @@
 
-<script setup lang="ts">import { onMounted, onUnmounted, ref } from 'vue'
+<script setup lang="ts">
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 import {
   getTeamCoaches,
@@ -12,6 +14,8 @@ import type {
   TeamCoach,
   TeamCoachLookup,
 } from '@/types/teams'
+
+const confirmAction = useConfirmDialog()
 
 const props = defineProps<{
   teamId: number
@@ -140,7 +144,7 @@ async function addCoach() {
 async function excludeCoach(coach: TeamCoach) {
   if (coach.isSelf || busy.value) return
 
-  if (!window.confirm(
+  if (!await confirmAction(
     `Исключить тренера ${fullName(coach)}?`,
   )) return
 

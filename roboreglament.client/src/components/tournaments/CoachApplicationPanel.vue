@@ -1,6 +1,7 @@
 
 <script setup lang="ts">
-  import { computed, ref, watch } from 'vue'
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { computed, ref, watch } from 'vue'
 
   import { getMyTeams } from '@/api/teams'
 
@@ -17,6 +18,8 @@
   import type { Team } from '@/types/teams'
   import type { Tournament } from '@/types/tournament'
   import type { TournamentApplication } from '@/types/application'
+
+  const confirmAction = useConfirmDialog()
 
   const props = defineProps<{
     tournament: Tournament
@@ -121,7 +124,7 @@
     }
 
     if (!saveAsDraft &&
-      !window.confirm('Подать заявку на участие в турнире?')) {
+      !await confirmAction('Подать заявку на участие в турнире?')) {
       return
     }
 

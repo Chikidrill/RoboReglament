@@ -1,5 +1,7 @@
 
-<script setup lang="ts">import { computed, ref, watch } from 'vue'
+<script setup lang="ts">
+import { useConfirmDialog } from '@/composables/useConfirmDialog'
+import { computed, ref, watch } from 'vue'
 import {
   onBeforeRouteLeave,
   useRoute,
@@ -26,6 +28,7 @@ interface SideForm {
 }
 
 const route = useRoute()
+const confirmAction = useConfirmDialog()
 
 const scorecard = ref<JudgeMatchScorecard | null>(null)
 const forms = ref<Record<number, SideForm>>({})
@@ -123,6 +126,13 @@ function formatNumber(value: number): string {
   return new Intl.NumberFormat('ru-RU', {
     maximumFractionDigits: 2,
   }).format(value)
+}
+
+function setComment(sideId: number, event: Event) {
+  const form = forms.value[sideId]
+  if (form && event.target instanceof HTMLTextAreaElement) {
+    form.comment = event.target.value
+  }
 }
 
 function setScore(
@@ -318,7 +328,7 @@ function canSubmit(side: JudgeSideScorecard): boolean {
 async function submit(side: JudgeSideScorecard) {
   if (!canSubmit(side)) return
 
-  if (!window.confirm(
+  if (!await confirmAction(
     `Отправить протокол для «${sideName(side)}»? ` +
     'После отправки изменить оценки будет нельзя.',
   )) return
@@ -346,10 +356,10 @@ async function submit(side: JudgeSideScorecard) {
   }
 }
 
-onBeforeRouteLeave(() => {
+onBeforeRouteLeave(async () => {
   if (
     hasUnsavedChanges.value &&
-    !window.confirm(
+    !await confirmAction(
       'Есть несохранённые оценки. Покинуть страницу?',
     )
   ) {
@@ -386,8 +396,8 @@ onBeforeRouteLeave(() => {
           </p>
         </div>
 
-        <span class="judge-status"
-              :class="`judge-status--${scorecard.status}`">
+        <span class="match-status"
+              :data-status="scorecard.status">
           {{
             scorecard.status === 'InProgress'
               ? 'Проводится'
@@ -427,11 +437,11 @@ onBeforeRouteLeave(() => {
             </p>
           </div>
 
-          <span class="judge-status"
-                :class="
+          <span class="match-status"
+                :data-status="
               side.protocol?.status === 'Submitted'
-                ? 'judge-status--Completed'
-                : 'judge-status--Scheduled'
+                ? 'Completed'
+                : 'Scheduled'
             ">
             {{
               side.protocol?.status === 'Submitted'
@@ -508,7 +518,8 @@ onBeforeRouteLeave(() => {
           <label class="judge-scorecard__comment">
             Комментарий судьи
 
-            <textarea v-model="forms[side.id].comment"
+            <textarea :value="forms[side.id]?.comment ?? ''"
+                      @input="setComment(side.id, $event)"
                       rows="3"
                       maxlength="1000"
                       :disabled="

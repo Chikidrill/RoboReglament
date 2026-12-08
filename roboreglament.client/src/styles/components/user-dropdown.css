@@ -104,14 +104,6 @@
     outline-offset: -2px;
   }
 
-.user-dropdown__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 20px;
-  font-size: 17px;
-}
-
 .user-dropdown__item--danger {
   color: #b42336;
 }
